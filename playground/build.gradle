@@ -1,0 +1,19 @@
+plugins { id 'java' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+sourceSets.main {
+    java.srcDir '../src/main/java'
+    java.exclude '**/client/**'
+    resources.srcDir '../src/main/resources'
+}
+['preview','verifyUi'].each { action ->
+    tasks.register(action, JavaExec) {
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'cn.dawnstring.cloudui.Lab'
+        if (action == 'verifyUi') {
+            systemProperty 'java.awt.headless', 'true'
+            args 'verify'
+        }
+    }
+}
+check.dependsOn verifyUi
